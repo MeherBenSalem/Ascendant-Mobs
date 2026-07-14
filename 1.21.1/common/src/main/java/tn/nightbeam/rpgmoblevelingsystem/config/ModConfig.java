@@ -24,6 +24,7 @@ public final class ModConfig {
     private static DimensionsSettings dimensionsSettings = new DimensionsSettings();
     private static AttributesSettings attributesSettings = new AttributesSettings();
     private static MobsListSettings mobsListSettings = new MobsListSettings();
+    private static LootByLevelSettings lootByLevelSettings = new LootByLevelSettings();
 
     private ModConfig() {
     }
@@ -36,6 +37,7 @@ public final class ModConfig {
             dimensionsSettings = readOrCreate("dimensions_settings.json", DimensionsSettings.class, defaultsDimensions());
             attributesSettings = readOrCreate("attributes_settings.json", AttributesSettings.class, defaultsAttributes());
             mobsListSettings = readOrCreate("mobs_list_settings.json", MobsListSettings.class, defaultsMobsList());
+            lootByLevelSettings = readOrCreate("loot_by_level.json", LootByLevelSettings.class, defaultsLootByLevel());
             normalizeAndPersist();
         } catch (IOException e) {
             Constants.LOG.error("Failed to initialize config files", e);
@@ -45,6 +47,8 @@ public final class ModConfig {
     private static void normalizeAndPersist() throws IOException {
         boolean changedScale = false;
         boolean changedDimensions = false;
+        boolean changedMobs = false;
+        boolean changedGlobal = false;
 
         if (scaleSettings.scaleDistance <= 0) {
             scaleSettings.scaleDistance = 2500;
@@ -58,8 +62,19 @@ public final class ModConfig {
             scaleSettings.dayFactor = 1;
             changedScale = true;
         }
+        if (scaleSettings.playerScaleRadius <= 0) {
+            scaleSettings.playerScaleRadius = 64;
+            changedScale = true;
+        }
+        if (scaleSettings.roundingMode == null || scaleSettings.roundingMode.isBlank()) {
+            scaleSettings.roundingMode = "floor";
+            changedScale = true;
+        }
+        if (scaleSettings.playerScaleMode == null || scaleSettings.playerScaleMode.isBlank()) {
+            scaleSettings.playerScaleMode = "none";
+            changedScale = true;
+        }
 
-        // Migrate legacy near-zero progression defaults to visible values.
         if (scaleSettings.baseLevel == 0 && scaleSettings.scaleFactor == 0.05 && scaleSettings.scaleDistance >= 100000) {
             scaleSettings.baseLevel = 1;
             scaleSettings.scaleFactor = 0.2;
@@ -76,11 +91,35 @@ public final class ModConfig {
             }
         }
 
+        if (mobsListSettings.bannedNamespaces == null) {
+            mobsListSettings.bannedNamespaces = new ArrayList<>();
+            changedMobs = true;
+        }
+        if (mobsListSettings.structureMinLevels == null) {
+            mobsListSettings.structureMinLevels = new HashMap<>();
+            changedMobs = true;
+        }
+        if (mobsListSettings.bossLevelLocks == null) {
+            mobsListSettings.bossLevelLocks = new HashMap<>(mobsListSettings.lockedMobs);
+            changedMobs = true;
+        }
+
+        if (globalSettings.nameFormat == null || globalSettings.nameFormat.isBlank()) {
+            globalSettings.nameFormat = "%mob_name% [Lv. %level%]";
+            changedGlobal = true;
+        }
+
         if (changedScale) {
             write(CONFIG_ROOT.resolve("scale_settings.json"), scaleSettings);
         }
         if (changedDimensions) {
             write(CONFIG_ROOT.resolve("dimensions_settings.json"), dimensionsSettings);
+        }
+        if (changedMobs) {
+            write(CONFIG_ROOT.resolve("mobs_list_settings.json"), mobsListSettings);
+        }
+        if (changedGlobal) {
+            write(CONFIG_ROOT.resolve("global_settings.json"), globalSettings);
         }
     }
 
@@ -121,6 +160,9 @@ public final class ModConfig {
         settings.overlayXOffset = 0;
         settings.overlayYOffset = 0.45;
         settings.overlayZOffset = 0;
+        settings.nameFormat = "%mob_name% [Lv. %level%]";
+        settings.jadeEnabled = true;
+        settings.overlayDebug = false;
         return settings;
     }
 
@@ -132,6 +174,13 @@ public final class ModConfig {
         settings.scaleDistance = 2500;
         settings.dayFactor = 1;
         settings.xpModifier = 5;
+        settings.roundingMode = "floor";
+        settings.playerScaleMode = "none";
+        settings.playerScaleRadius = 64;
+        settings.playerScaleFactor = 0.5;
+        settings.playerBalanceEnabled = true;
+        settings.playerBalanceHealthRatio = 0.15;
+        settings.playerBalanceDamageRatio = 0.1;
         return settings;
     }
 
@@ -152,10 +201,10 @@ public final class ModConfig {
     private static AttributesSettings defaultsAttributes() {
         AttributesSettings settings = new AttributesSettings();
         settings.attributes = new ArrayList<>(List.of(
-                new AttributeRule("minecraft:generic.max_health", 2.0, 200, ""),
-                new AttributeRule("minecraft:generic.movement_speed", 0.0015, 0.15, ""),
-                new AttributeRule("minecraft:generic.armor", 0.1, 10, ""),
-                new AttributeRule("minecraft:generic.attack_damage", 1.0, 100, "")
+                new AttributeRule("minecraft:generic.max_health", 2.0, 200, "", "additive", false),
+                new AttributeRule("minecraft:generic.movement_speed", 0.0015, 0.15, "", "additive", true),
+                new AttributeRule("minecraft:generic.armor", 0.1, 10, "", "additive", false),
+                new AttributeRule("minecraft:generic.attack_damage", 1.0, 100, "", "additive", false)
         ));
         return settings;
     }
@@ -169,13 +218,24 @@ public final class ModConfig {
                 "minecraft:salmon",
                 "minecraft:cod"
         ));
+        settings.bannedNamespaces = new ArrayList<>(List.of("cobblemon"));
+        settings.hostileOnly = false;
         settings.deathMessages = false;
         settings.lockedMobs = new HashMap<>(Map.of(
                 "minecraft:ender_dragon", 10.0,
                 "minecraft:wither", 10.0,
                 "minecraft:warden", 10.0
         ));
+        settings.bossLevelLocks = new HashMap<>(settings.lockedMobs);
+        settings.structureMinLevels = new HashMap<>();
         settings.canBeAscendant = new ArrayList<>(List.of("minecraft:zombie", "minecraft:skeleton"));
+        return settings;
+    }
+
+    private static LootByLevelSettings defaultsLootByLevel() {
+        LootByLevelSettings settings = new LootByLevelSettings();
+        settings.enabled = false;
+        settings.bands = new ArrayList<>();
         return settings;
     }
 
@@ -199,6 +259,10 @@ public final class ModConfig {
         return mobsListSettings;
     }
 
+    public static LootByLevelSettings lootByLevel() {
+        return lootByLevelSettings;
+    }
+
     public static final class GlobalSettings {
         public String ascendantLootTable;
         public double ascendantEffectsMinLevel;
@@ -209,6 +273,9 @@ public final class ModConfig {
         public double overlayXOffset;
         public double overlayYOffset;
         public double overlayZOffset;
+        public String nameFormat;
+        public boolean jadeEnabled;
+        public boolean overlayDebug;
     }
 
     public static final class ScaleSettings {
@@ -218,6 +285,13 @@ public final class ModConfig {
         public double scaleDistance;
         public double dayFactor;
         public double xpModifier;
+        public String roundingMode;
+        public String playerScaleMode;
+        public double playerScaleRadius;
+        public double playerScaleFactor;
+        public boolean playerBalanceEnabled;
+        public double playerBalanceHealthRatio;
+        public double playerBalanceDamageRatio;
     }
 
     public static final class DimensionsSettings {
@@ -245,23 +319,52 @@ public final class ModConfig {
         public double valuePerLevel;
         public double maxValue;
         public String mobFilter;
+        public String mode;
+        public boolean hostileOnly;
 
         public AttributeRule(String attributeId, double valuePerLevel, double maxValue, String mobFilter) {
+            this(attributeId, valuePerLevel, maxValue, mobFilter, "additive", false);
+        }
+
+        public AttributeRule(String attributeId, double valuePerLevel, double maxValue, String mobFilter, String mode, boolean hostileOnly) {
             this.attributeId = attributeId;
             this.valuePerLevel = valuePerLevel;
             this.maxValue = maxValue;
             this.mobFilter = mobFilter;
+            this.mode = mode;
+            this.hostileOnly = hostileOnly;
         }
 
         public ResourceLocation attributeKey() {
             return ResourceLocation.tryParse(attributeId);
         }
+
+        public boolean isPercent() {
+            return "percent".equalsIgnoreCase(mode);
+        }
     }
 
     public static final class MobsListSettings {
         public List<String> banned;
+        public List<String> bannedNamespaces;
+        public boolean hostileOnly;
         public boolean deathMessages;
         public Map<String, Double> lockedMobs;
+        public Map<String, Double> bossLevelLocks;
+        public Map<String, Double> structureMinLevels;
         public List<String> canBeAscendant;
+    }
+
+    public static final class LootByLevelSettings {
+        public boolean enabled;
+        public List<LootBand> bands;
+    }
+
+    public static final class LootBand {
+        public int minLevel;
+        public int maxLevel;
+        public String itemId;
+        public int count;
+        public double chance;
     }
 }
