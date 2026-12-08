@@ -1,0 +1,95 @@
+# Server QA for Remnants: RPG Mobs. Run by hand from the Actions tab; it never publishes anything.
+# Starts a dev server for each of the 8 targets and drives tools/qa/creeper_explosion.py over RCON: creepers blow up
+# next to Thornskin mobs, and the server must stay up (Discord bug report of 7 Dec 2026, NeoForge 26.x crash).
+
+name: Server QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Targets to run, e.g. 26.3-neoforge 1.20.1-forge (empty = all 8)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  creeper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { workspace: "1.20.1", loader: forge, mc: "1.20.1", java: "17" }
+          - { workspace: "1.20.1", loader: fabric, mc: "1.20.1", java: "17" }
+          - { workspace: "1.21.1", loader: neoforge, mc: "1.21.1", java: "21" }
+          - { workspace: "1.21.1", loader: fabric, mc: "1.21.1", java: "21" }
+          - { workspace: "26.2", loader: neoforge, mc: "26", java: "25" }
+          - { workspace: "26.2", loader: fabric, mc: "26", java: "25" }
+          - { workspace: "26.3", loader: neoforge, mc: "26", java: "25" }
+          - { workspace: "26.3", loader: fabric, mc: "26", java: "25" }
+    steps:
+      - name: Skip targets that were not asked for
+        id: want
+        shell: bash
+        env:
+          TARGETS: ${{ inputs.targets }}
+          ME: ${{ matrix.workspace }}-${{ matrix.loader }}
+        run: |
+          if [ -z "$TARGETS" ] || [[ " $TARGETS " == *" $ME "* ]]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.want.outputs.run == 'true'
+      - uses: actions/setup-java@v4
+        if: steps.want.outputs.run == 'true'
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.want.outputs.run == 'true'
+      - name: Start the dev server
+        if: steps.want.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -eu
+          chmod +x tools/qa/*.sh "${{ matrix.workspace }}/gradlew"
+          tools/qa/prepare_runs.sh "${{ matrix.workspace }}" "${{ matrix.loader }}"
+          java_home_var="JAVA_HOME_${{ matrix.java }}_X64"
+          export JAVA_HOME="${!java_home_var}"
+          mkdir -p qa-logs
+          cd "${{ matrix.workspace }}"
+          nohup ./gradlew ":${{ matrix.loader }}:runServer" --no-daemon > ../qa-logs/server.log 2>&1 &
+          cd ..
+          for i in $(seq 1 360); do
+            if grep -q "RCON running" qa-logs/server.log; then echo "server is up"; exit 0; fi
+            if grep -q "BUILD FAILED" qa-logs/server.log; then tail -n 80 qa-logs/server.log; exit 1; fi
+            sleep 5
+          done
+          tail -n 80 qa-logs/server.log
+          exit 1
+      - name: Blow up creepers next to Thornskin mobs
+        if: steps.want.outputs.run == 'true'
+        shell: bash
+        run: |
+          python3 tools/qa/creeper_explosion.py --mc "${{ matrix.mc }}" --log qa-logs/server.log
+      - name: Stop the server
+        if: always() && steps.want.outputs.run == 'true'
+        shell: bash
+        run: |
+          python3 tools/qa/rcon.py stop || true
+          sleep 10
+          pkill -f runServer || true
+          dir="${{ matrix.workspace }}/${{ matrix.loader }}/runs/server/crash-reports"
+          if [ -d "$dir" ]; then cp -r "$dir" qa-logs/; fi
+          grep -n "invalid to have killed\|Exception\|Description:" qa-logs/server.log | head -n 40 || true
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.want.outputs.run == 'true'
+        with:
+          name: server-qa-${{ matrix.workspace }}-${{ matrix.loader }}
+          path: qa-logs/
+          if-no-files-found: ignore
