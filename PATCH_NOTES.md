@@ -2,6 +2,10 @@
 
 Formerly RPG Mob Leveling System. Full notes for each major release are in [patchnotes/](patchnotes/).
 
+## 3.2.2
+
+* **Fixed:** a creeper exploding next to a Thornskin mob crashed NeoForge 26.x servers. Thornskin now hits back at melee attackers only. See [patchnotes/3.2.2.md](patchnotes/3.2.2.md).
+
 ## 3.2.1
 
 * **Fixed:** health bars, levels and ranks now show on mobs animated by Epic Fight in every modpack (Forge 1.20.1, NeoForge 1.21.1); the 3.1.1 fix depended on mod loading order. See [patchnotes/3.2.1.md](patchnotes/3.2.1.md).

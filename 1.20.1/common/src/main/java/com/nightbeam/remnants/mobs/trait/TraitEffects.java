@@ -144,8 +144,7 @@ public final class TraitEffects {
         if (!mob.isAlive()) {
             return;
         }
-        if (data.has(Trait.THORNSKIN) && attacker instanceof LivingEntity living && source.getDirectEntity() == attacker
-                && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && dealt > 0) {
+        if (data.has(Trait.THORNSKIN) && attacker instanceof LivingEntity living && thornskinHitsBack(source, living, mob) && dealt > 0) {
             living.hurt(level.damageSources().thorns(mob), (float) (dealt * value(Trait.THORNSKIN, "reflect")));
         }
         if (data.has(Trait.BLINKING) && attacker instanceof LivingEntity living && level.getGameTime() >= state.blinkReady
@@ -157,6 +156,18 @@ public final class TraitEffects {
             MobLeveler.update(mob, data.withFlag(MobData.PACK_CALLED, true));
             callPack(level, mob, data, attacker instanceof LivingEntity living ? living : null);
         }
+    }
+
+    /**
+     * Thornskin hits back at melee attackers only. A creeper's blast names the creeper as the direct attacker, but the
+     * creeper is already dead while it explodes, and hurting a dead entity again stops a NeoForge 26.x server
+     * ("It is invalid to have killed an entity during LivingDamageEvent.Pre"). So explosions, thorns and attackers
+     * that are dead or dying never get hit back.
+     */
+    static boolean thornskinHitsBack(DamageSource source, LivingEntity attacker, Mob mob) {
+        return attacker != mob && source.getDirectEntity() == attacker
+                && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && !source.is(DamageTypeTags.IS_EXPLOSION)
+                && attacker.isAlive() && !attacker.isDeadOrDying();
     }
 
     private static void blink(ServerLevel level, Mob mob, LivingEntity target, MobState state) {
