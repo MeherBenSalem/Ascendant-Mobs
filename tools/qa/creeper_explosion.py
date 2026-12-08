@@ -88,6 +88,32 @@ def main():
         c('kill @e[type=minecraft:item]')
         time.sleep(1)
 
+    # Thornskin itself: a melee hit from a living zombie should come back to the zombie.
+    c('execute positioned 36 121 10 run remnants spawn minecraft:zombie 10 veteran thornskin')
+    c('tag @e[type=minecraft:zombie,x=36,y=121,z=10,distance=..2,limit=1,sort=nearest] add qa_thorn')
+    c('summon minecraft:zombie 36 121 13 {NoAI:1b,Tags:["qa_hitter"]}')
+    c('execute as @e[tag=qa_thorn] run data merge entity @s {NoAI:1b}')
+    time.sleep(1)
+    hitter_before = health(c('data get entity @e[tag=qa_hitter,limit=1] Health'))
+    c('damage @e[tag=qa_thorn,limit=1] 8 minecraft:mob_attack by @e[tag=qa_hitter,limit=1]')
+    time.sleep(1)
+    hitter_after = health(c('data get entity @e[tag=qa_hitter,limit=1] Health'))
+    check('melee: Thornskin hits the attacker back', None not in (hitter_before, hitter_after) and hitter_after < hitter_before,
+          f'{hitter_before} -> {hitter_after}')
+    # A blast named after a living creeper: before the fix Thornskin hit the creeper back, after it never does.
+    c('summon minecraft:creeper 36 121 7 {NoAI:1b,Tags:["qa_blaster"]}')
+    time.sleep(1)
+    blaster_before = health(c('data get entity @e[tag=qa_blaster,limit=1] Health'))
+    c('damage @e[tag=qa_thorn,limit=1] 8 minecraft:explosion by @e[tag=qa_blaster,limit=1]')
+    time.sleep(1)
+    blaster_after = health(c('data get entity @e[tag=qa_blaster,limit=1] Health'))
+    print(f'INFO explosion source: creeper health {blaster_before} -> {blaster_after} '
+          f'({"hit back" if None not in (blaster_before, blaster_after) and blaster_after < blaster_before else "not hit back"})',
+          flush=True)
+    c('kill @e[tag=qa_thorn]')
+    c('kill @e[tag=qa_hitter]')
+    c('kill @e[tag=qa_blaster]')
+
     try:
         r.close()
     except OSError:
