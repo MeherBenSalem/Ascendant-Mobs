@@ -55,22 +55,24 @@ def main():
     c('kill @e[type=!minecraft:player]')
     time.sleep(4)
 
+    # The Thornskin mob has to live through the blast, or Thornskin never gets to hit back: high level, creeper a few
+    # blocks away (further for the charged one).
     rounds = [
-        ('creeper', 'minecraft:zombie', 6, '{NoAI:1b,Fuse:10s,ignited:1b,Tags:["qa_creeper"]}'),
-        ('charged creeper', 'minecraft:skeleton', 16, '{NoAI:1b,Fuse:10s,ignited:1b,powered:1b,Tags:["qa_creeper"]}'),
-        ('creeper by two Thornskin mobs', 'minecraft:husk', 26, '{NoAI:1b,Fuse:10s,ignited:1b,Tags:["qa_creeper"]}'),
+        ('creeper', 'minecraft:zombie', 6, 4, '{NoAI:1b,Fuse:10s,ignited:1b,Tags:["qa_creeper"]}'),
+        ('charged creeper', 'minecraft:skeleton', 16, 8, '{NoAI:1b,Fuse:10s,ignited:1b,powered:1b,Tags:["qa_creeper"]}'),
+        ('creeper by two Thornskin mobs', 'minecraft:husk', 26, 4, '{NoAI:1b,Fuse:10s,ignited:1b,Tags:["qa_creeper"]}'),
     ]
-    for name, mob, x, creeper in rounds:
+    for name, mob, x, gap, creeper in rounds:
         count = 2 if 'two' in name else 1
         for i in range(count):
-            out = c(f'execute positioned {x + 2 * i} 121 10 run remnants spawn {mob} 10 veteran thornskin')
+            out = c(f'execute positioned {x + 2 * i} 121 10 run remnants spawn {mob} 60 veteran thornskin')
             check(f'{name}: Thornskin {mob} spawned', 'Spawned' in out, out)
             c(f'tag @e[type={mob},x={x + 2 * i},y=121,z=10,distance=..2,limit=1,sort=nearest] add qa_thorn')
         c('execute as @e[tag=qa_thorn] run data merge entity @s {NoAI:1b}')
         tags = c('data get entity @e[tag=qa_thorn,limit=1] Tags')
         check(f'{name}: mob has Thornskin', 'thornskin' in tags.lower(), tags)
         before = health(c('data get entity @e[tag=qa_thorn,limit=1] Health'))
-        c(f'summon minecraft:creeper {x + 1} 121 11 {creeper}')
+        c(f'summon minecraft:creeper {x + 1} 121 {10 + gap} {creeper}')
         time.sleep(3)
         try:
             alive = c('list')
@@ -84,6 +86,7 @@ def main():
         after = health(left) if 'no entity' not in left.lower() and 'found' not in left.lower() else 0.0
         check(f'{name}: Thornskin mob took the blast', before is not None and after is not None and after < before,
               f'{before} -> {after} ({left})')
+        check(f'{name}: Thornskin mob lived through it, so Thornskin had its turn', after is not None and after > 0, left)
         c('kill @e[tag=qa_thorn]')
         c('kill @e[type=minecraft:item]')
         time.sleep(1)
