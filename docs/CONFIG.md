@@ -382,7 +382,7 @@ for its reward line).
 | `ranks.<rank>.loot_rolls` | integer | Veteran `0`, Elite `1`, Champion `2`, Remnant `3` | 0 and up | **Extra loot rolls.** Rolls of the mob's loot table on top of the normal drop (`rewards.json → loot.extra_rolls`). |
 | `ranks.<rank>.shards_min` | integer | Veteran `1`, Elite `2`, Champion `4`, Remnant `8` | 0 and up | **Fewest shards.** Fewest Remnant Shards it drops (`rewards.json → loot.shards`). |
 | `ranks.<rank>.shards_max` | integer | Veteran `1`, Elite `3`, Champion `6`, Remnant `12` | at least `shards_min` | **Most shards.** Most Remnant Shards it drops. |
-| `remnant.titles` | boolean | `true` | | **Remnant titles.** Remnant-rank mobs get a generated title ("Vorgrim the Hollow") unless they already have a name. |
+| `remnant.titles` | boolean | `true` | | **Remnant titles.** Remnant-rank mobs get a generated title ("Vorgrim the Hollow") unless they already have a name. Datapacks can change the name lists: see [DATAPACKS.md](DATAPACKS.md#custom-titles). |
 | `remnant.boss_bar` | boolean | `true` | | **Remnant boss bar.** A boss bar for players within 32 blocks who can see the Remnant. |
 | `remnant.announce` | boolean | `true` | | **Remnant kill message.** A server-wide message when a Remnant falls, naming who slew it. |
 | `remnant.horn_radius` | number | `48` | 0 and up; 0 = off | **Remnant horn radius.** Players within this many blocks hear a horn and see a message when a Remnant spawns. |
@@ -532,7 +532,7 @@ The Hunter's Moon stays in `levels.json`. Read by the server.
 | `events.<event>.hunters.wave_seconds` | integer | `90` | 5 and up | **Wave interval.** Seconds between waves. |
 | `events.<event>.hunters.first_wave_seconds` | integer | `20` | 0 and up | **First wave after.** Seconds after dusk before the first wave. Waves wait while nobody is online to hunt. |
 | `events.<event>.hunters.min_rank` | string | `"veteran"` | `common`, `veteran`, `elite`, `champion`, `remnant` | **Hunter rank.** Hunters roll a rank as usual but are at least this rank. |
-| `events.<event>.hunters.named` | boolean | `true` | | **Named hunters.** Hunters get generated titles. |
+| `events.<event>.hunters.named` | boolean | `true` | | **Named hunters.** Hunters get generated titles (name lists: [DATAPACKS.md](DATAPACKS.md#custom-titles)). |
 | `events.<event>.hunters.distance_min` | integer | `20` | 8 and up | **Spawn distance (min).** Nearest blocks from the player a hunter spawns. |
 | `events.<event>.hunters.distance_max` | integer | `32` | at least `distance_min` | **Spawn distance (max).** Farthest blocks from the player. |
 | `events.<event>.hunters.max_alive` | integer | `6` | 1 and up | **Hunters alive.** Most hunters alive per player; a wave sends fewer when this is reached. |
@@ -592,7 +592,7 @@ effect, so players without the mod see it too. Read by the server.
 | `boss_bars.remnant_color` | string | `"yellow"` | `pink`, `blue`, `red`, `green`, `yellow`, `purple`, `white` | **Remnant bar colour.** Colour of a Remnant's boss bar. |
 | `boss_bars.champion_color` | string | `"purple"` | the same colours | **Champion bar colour.** Colour of a Champion's boss bar. |
 | `boss_bars.event_boss_color` | string | `"red"` | the same colours | **Mini-boss bar colour.** For an event night's mini-boss. |
-| `champion_titles` | boolean | `false` | | **Champion titles.** Champions get a generated title too, not only Remnants. |
+| `champion_titles` | boolean | `false` | | **Champion titles.** Champions get a generated title too, not only Remnants (name lists: [DATAPACKS.md](DATAPACKS.md#custom-titles)). |
 | `event_glow` | boolean | `true` | | **Event glow.** Monsters sent by an event night glow (seen through walls) until dawn. |
 
 ### `loot.json`

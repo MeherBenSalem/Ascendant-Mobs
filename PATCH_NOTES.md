@@ -2,6 +2,10 @@
 
 Formerly RPG Mob Leveling System. Full notes for each major release are in [patchnotes/](patchnotes/).
 
+## Unreleased
+
+* **Custom Remnant titles from a datapack:** `data/<namespace>/remnant_titles/*.json` adds to or replaces the name and epithet lists (`"replace": true/false`). Without such files titles stay exactly as before. See [docs/DATAPACKS.md](docs/DATAPACKS.md#custom-titles).
+
 ## 3.2.2
 
 * **Fixed:** a creeper exploding next to a Thornskin mob crashed NeoForge 26.x servers. Thornskin now hits back at melee attackers only. See [patchnotes/3.2.2.md](patchnotes/3.2.2.md).

@@ -53,6 +53,7 @@ the server does the leveling and the client draws the plates.
   difficulty meter work; which keys control how strong mobs get; recipes (slower or faster scaling, level caps, hiding
   the meter, an easier early game)
 - [docs/API.md](docs/API.md): `RemnantMobsApi`, entity tags and modifier ids for other mods and datapacks
+- [docs/DATAPACKS.md](docs/DATAPACKS.md): custom Remnant title lists from a datapack
 - [PATCH_NOTES.md](PATCH_NOTES.md) and [patchnotes/3.0.0.md](patchnotes/3.0.0.md): what changed
 - [marketing/](marketing/): CurseForge page, summary and images
 

@@ -211,13 +211,21 @@ public final class MobLeveler {
         if (data.rank() == Rank.REMNANT) {
             mob.setPersistenceRequired();
             if (RemnantsConfig.ranks().remnantTitles && !mob.hasCustomName()) {
-                mob.setCustomName(Component.literal(Titles.of(data.seed())));
+                mob.setCustomName(Component.literal(title(mob, data.seed())));
             }
         } else if (data.rank() == Rank.CHAMPION && RemnantsConfig.elites().enabled && RemnantsConfig.elites().championTitles
                 && !mob.hasCustomName()) {
-            mob.setCustomName(Component.literal(Titles.of(data.seed())));
+            mob.setCustomName(Component.literal(title(mob, data.seed())));
         }
         Network.syncMob(mob);
+    }
+
+    /** A generated title, with datapack titles read first: mobs can be ranked before the server has started. */
+    private static String title(Mob mob, long seed) {
+        if (mob.level() instanceof ServerLevel level) {
+            TitleData.refresh(level.getServer());
+        }
+        return Titles.of(seed);
     }
 
     /** Updates the saved tag only (flags such as Packleader's call). */

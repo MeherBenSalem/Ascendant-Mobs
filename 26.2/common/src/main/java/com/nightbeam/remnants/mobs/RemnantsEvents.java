@@ -7,6 +7,7 @@ import com.nightbeam.remnants.mobs.event.EventNights;
 import com.nightbeam.remnants.mobs.event.HuntersMoon;
 import com.nightbeam.remnants.mobs.event.Scheduler;
 import com.nightbeam.remnants.mobs.mob.RemnantBars;
+import com.nightbeam.remnants.mobs.mob.TitleData;
 import com.nightbeam.remnants.mobs.network.Network;
 import com.nightbeam.remnants.mobs.progression.Hearts;
 import com.nightbeam.remnants.mobs.reward.LootBeams;
@@ -28,6 +29,7 @@ public final class RemnantsEvents {
     }
 
     public static void onServerStarted(MinecraftServer server) {
+        TitleData.refresh(server);
         HuntersMoon.load(server);
         EventNights.load(server);
         if (Difficulty.traitsSuppressed()) {
@@ -36,6 +38,7 @@ public final class RemnantsEvents {
     }
 
     public static void onServerStopping(MinecraftServer server) {
+        TitleData.clear();
         HuntersMoon.unload();
         EventNights.unload();
         RemnantBars.clear();
@@ -45,6 +48,8 @@ public final class RemnantsEvents {
     }
 
     public static void onServerTick(MinecraftServer server) {
+        // Re-reads datapack titles after /reload (a reference check, so nearly free when nothing changed).
+        TitleData.refresh(server);
         Scheduler.tick();
         LootBeams.tick(server, ticks);
         if (++ticks % 20 == 0) {
