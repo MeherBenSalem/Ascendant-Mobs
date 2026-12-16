@@ -2,9 +2,9 @@
 
 Formerly RPG Mob Leveling System. Full notes for each major release are in [patchnotes/](patchnotes/).
 
-## Unreleased
+## 3.3.0
 
-* **Custom Remnant titles from a datapack:** `data/<namespace>/remnant_titles/*.json` adds to or replaces the name and epithet lists (`"replace": true/false`). Without such files titles stay exactly as before. See [docs/DATAPACKS.md](docs/DATAPACKS.md#custom-titles).
+* **Custom Remnant titles from a datapack:** `data/<namespace>/remnant_titles/*.json` adds to or replaces the name and epithet lists (`"replace": true/false`). Without such files titles stay exactly as before. See [docs/DATAPACKS.md](docs/DATAPACKS.md#custom-titles) and [patchnotes/3.3.0.md](patchnotes/3.3.0.md).
 
 ## 3.2.2
 
