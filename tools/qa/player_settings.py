@@ -10,9 +10,11 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import struct
+import subprocess
 import sys
 import uuid
 from pathlib import Path
@@ -177,11 +179,21 @@ def main():
         there = c(f'execute if block {x} 121 30 minecraft:red_bed')
         check(f'bed at {x}', 'passed' in there.lower(), there)
 
-    def use_bed(x):
+    def use_bed(x, evidence):
+        """Right-clicks the bed at x until evidence() shows the game took the click (the first ones can be lost to the
+        window grabbing the mouse), at most six times."""
         s.tp(x + 0.5, 121, 28.5, facing=(x + 0.5, 121.45, 30.5))
         wait(1)
-        s.hold(3, 0.1)
-        wait(1)
+        for attempt in range(6):
+            s.hold(3, 0.15)
+            wait(1)
+            if evidence():
+                return True
+        shot = s.shot(Path(args.out) / f'bed-{x}-not-used.png')
+        small = subprocess.run(['convert', str(shot), '-resize', '640x', '-quality', '50', 'jpg:-'], capture_output=True).stdout
+        print(f'BEGIN SHOT bed-{x}\n{base64.encodebytes(small).decode()}END SHOT', flush=True)
+        check(f'the click reached the bed at {x}', False)
+        return False
 
     def sleeping():
         return (last_number(c(f'data get entity {PLAYER} SleepTimer'), 0) or 0) > 0
@@ -199,22 +211,15 @@ def main():
     never = {'chance': 0}
     config(hunters_moon=never)
     c('remnants moon start')
-    use_bed(4)
-    asleep = sleeping()
-    s.shot(Path(args.out) / 'bed-allowed.png')
-    check('setting off: sleeping works under the moon', asleep)
+    check('setting off: sleeping works under the moon', use_bed(4, sleeping))
     wait(6)  # Everybody asleep for five seconds: the night ends and the player gets up.
     c('time set 18000')
     c('remnants moon start')
     config(hunters_moon={**never, 'prevent_sleep': True})
-    use_bed(12)
-    asleep = sleeping()
-    s.shot(Path(args.out) / 'bed-denied.png')
-    check('setting on: nobody sleeps under the moon', not asleep)
-    check('...but the bed sets the spawn point', spawn_x() == 12, spawn_x())
+    check('the bed sets the spawn point under the moon', use_bed(12, lambda: spawn_x() == 12), spawn_x())
+    check('setting on: ...but nobody sleeps', not sleeping())
     c('remnants moon stop')
-    use_bed(20)
-    check('setting on, no moon: sleeping works', sleeping())
+    check('setting on, no moon: sleeping works', use_bed(20, sleeping))
     out = c('remnants moon start')
     wait(0.5)
     check('a rising moon wakes sleepers', not sleeping(), out)
@@ -224,7 +229,7 @@ def main():
     c(f'time set {8 * 24000 + 12600}')
     wait(2)
     check('dusk: no moon yet', 'No Hunter' in c('remnants moon'), c('remnants moon'))
-    use_bed(28)
+    use_bed(28, lambda: spawn_x() == 28)
     check('dusk: the bed finds out about the moon', not sleeping() and 'is up' in c('remnants moon'), c('remnants moon'))
     c('remnants moon stop')
 
