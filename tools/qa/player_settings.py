@@ -192,6 +192,9 @@ def main():
         shot = s.shot(Path(args.out) / f'bed-{x}-not-used.png')
         small = subprocess.run(['convert', str(shot), '-resize', '640x', '-quality', '50', 'jpg:-'], capture_output=True).stdout
         print(f'BEGIN SHOT bed-{x}\n{base64.encodebytes(small).decode()}END SHOT', flush=True)
+        for w in subprocess.run(['xdotool', 'search', '--name', '.*'], env=s.env, capture_output=True, text=True).stdout.split():
+            print('window', w, subprocess.run(['xdotool', 'getwindowname', w, 'getwindowgeometry', w], env=s.env, capture_output=True,
+                                              text=True).stdout.replace('\n', ' '), 'used' if w == s.window() else '', flush=True)
         check(f'the click reached the bed at {x}', False)
         return False
 

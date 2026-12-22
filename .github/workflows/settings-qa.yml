@@ -76,7 +76,7 @@ jobs:
         if: failure() && steps.want.outputs.run == 'true'
         shell: bash
         run: |
-          for f in $(find qa-logs -name '*.log'); do echo "== $f"; grep -n "ERROR\|Exception\|FAILED\|error:" "$f" | head -n 40 || true; tail -n 40 "$f"; done
+          for f in $(find qa-logs -name '*.log'); do echo "== $f"; grep -n -i "backend\|vulkan\|opengl\|SDL\|window" "$f" | head -n 30 || true; grep -n "ERROR\|Exception\|FAILED\|error:" "$f" | head -n 40 || true; tail -n 40 "$f"; done
       - uses: actions/upload-artifact@v4
         if: always() && steps.want.outputs.run == 'true'
         with:
