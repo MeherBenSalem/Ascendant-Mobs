@@ -77,6 +77,11 @@ jobs:
         shell: bash
         run: |
           python3 tools/qa/creeper_explosion.py --mc "${{ matrix.mc }}" --log qa-logs/server.log
+      - name: Roll Remnant traits and look for the Thornskin, Warded and Regenerating mix
+        if: steps.want.outputs.run == 'true'
+        shell: bash
+        run: |
+          python3 tools/qa/trait_mix.py --run-dir "${{ matrix.workspace }}/${{ matrix.loader }}/runs/server"
       - name: Stop the server
         if: always() && steps.want.outputs.run == 'true'
         shell: bash
