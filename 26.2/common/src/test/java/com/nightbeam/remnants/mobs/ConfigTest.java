@@ -1,8 +1,10 @@
 package com.nightbeam.remnants.mobs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
 import com.nightbeam.remnants.mobs.config.CommentedJson;
 import com.nightbeam.remnants.mobs.config.LevelsConfig;
 import com.nightbeam.remnants.mobs.config.RanksConfig;
@@ -11,6 +13,7 @@ import com.nightbeam.remnants.mobs.config.RewardsConfig;
 import com.nightbeam.remnants.mobs.config.TraitsConfig;
 import com.nightbeam.remnants.mobs.content.Rank;
 import com.nightbeam.remnants.mobs.content.Trait;
+import com.nightbeam.remnants.mobs.mob.Companions;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -33,6 +36,27 @@ class ConfigTest {
         TraitsConfig traits = TraitsConfig.from(TraitsConfig.spec().defaults());
         assertEquals(0.3, traits.value(Trait.VAMPIRIC, "heal_fraction"));
         assertEquals(Rank.ELITE, traits.settings(Trait.WITHERING).minRank());
+    }
+
+    /** Settings added in 3.4 leave existing worlds as they are, both for a config that lacks them and for a new one. */
+    @Test
+    void playerMatchCompanionsAndSleepStartOff() {
+        for (LevelsConfig levels : new LevelsConfig[] {LevelsConfig.from(new JsonObject()), LevelsConfig.from(LevelsConfig.spec().defaults())}) {
+            assertFalse(levels.playerMatch);
+            assertEquals(100, levels.playerMatchMax);
+            assertFalse(levels.companionsEnabled);
+            assertTrue(levels.companionGolems);
+            assertEquals(1.0, levels.companionShare);
+            assertFalse(levels.moonPreventSleep);
+        }
+    }
+
+    @Test
+    void companionsTakeTheirShareOfTheMonstersLevel() {
+        assertEquals(30, Companions.level(30, 1.0));
+        assertEquals(15, Companions.level(30, 0.5));
+        assertEquals(1, Companions.level(1, 0.25));
+        assertEquals(1, Companions.level(60, 0));
     }
 
     @Test

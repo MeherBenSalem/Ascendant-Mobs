@@ -493,7 +493,7 @@ public final class EventNights {
         mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360F, 0F);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
         Threat threat = Threat.at(level, pos, true);
-        int mobLevel = Mth.clamp(threat.level() + levelBonus, threat.min(), threat.max());
+        int mobLevel = Mth.clamp(threat.level() + levelBonus, threat.lowest(), threat.highest());
         Rank rank = Rank.COMMON;
         Set<Trait> traits = java.util.EnumSet.noneOf(Trait.class);
         MobLeveler.Kind kind = MobLeveler.kind(mob);

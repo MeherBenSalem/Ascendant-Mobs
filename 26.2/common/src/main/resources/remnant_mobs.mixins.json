@@ -8,7 +8,8 @@
     "LivingEntityMixin",
     "MobMixin",
     "PlayerMixin",
-    "ServerEntityMixin"
+    "ServerEntityMixin",
+    "ServerPlayerMixin"
   ],
   "client": [
     "client.EntityRendererMixin",

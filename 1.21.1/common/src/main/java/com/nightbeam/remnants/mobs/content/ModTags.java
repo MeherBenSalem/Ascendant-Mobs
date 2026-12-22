@@ -18,6 +18,8 @@ public final class ModTags {
     public static final TagKey<EntityType<?>> IGNORES_DIFFICULTY = TagKey.create(Registries.ENTITY_TYPE, RemnantMobs.id("ignores_difficulty"));
     /** Monsters event nights send after players. */
     public static final TagKey<EntityType<?>> EVENT_HUNTERS = TagKey.create(Registries.ENTITY_TYPE, RemnantMobs.id("event_hunters"));
+    /** Golems and other helpers that follow the monsters' level like tamed animals do (levels.json companions). */
+    public static final TagKey<EntityType<?>> COMPANIONS = TagKey.create(Registries.ENTITY_TYPE, RemnantMobs.id("companions"));
     /** Candidates for an event night's mini-boss. */
     public static final TagKey<EntityType<?>> EVENT_MINI_BOSSES = TagKey.create(Registries.ENTITY_TYPE, RemnantMobs.id("event_mini_bosses"));
 

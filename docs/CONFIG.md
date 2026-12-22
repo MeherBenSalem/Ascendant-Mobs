@@ -59,6 +59,7 @@ threat = (band min + distance + days + depth + played + gear) x dimension multip
        + Hunter's Moon bonus + event night bonus
 threat = at least the structure minimum                (ancient city 40, bastion 30, ...)
 threat = threat + (players' level - threat) x players.weight     (players within players.radius)
+         (with players.match_level on: the players' level + night bonuses, and no band)
 level  = the threat rounded down, kept inside the dimension's band
 ```
 
@@ -115,7 +116,8 @@ its own keys. The table names them all; the reference below gives defaults and r
 | Per-dimension strength | `levels.json → dimensions.<dimension>.min/max/distance_scale` and `difficulty.json → dimensions.<dimension>.multiplier/offset` | `levels.json → dimensions.<dimension>` |
 | Highest and lowest level | `levels.json → dimensions.<dimension>.max` and `.min`, `default_band` | the same |
 | Health, damage, armor... per level | `levels.json → attributes[]`: `per_level` and `max` of each rule (max health +6%/level up to +600%, attack damage +3%/level up to +300%) | the same |
-| How players pull levels | `levels.json → players.weight` (0.35), `source`, `mode`, `radius` | the same |
+| How players pull levels | `levels.json → players.weight` (0.35), `source`, `mode`, `radius`; `match_level` for mobs exactly at the players' level | the same |
+| Tamed animals and golems | `levels.json → companions` | the same |
 | Rank odds | `ranks.json → ranks.<rank>.chance`, `min_level`, `level_chance_divisor`, `spawner_multiplier`; `difficulty.json → rank_odds` | `ranks.json` only |
 | Rank strength | `ranks.json → ranks.<rank>.health`, `damage`, `armor`, `traits` | the same |
 | Trait strength | `traits.json → <trait>.<number>` (e.g. `vampiric.heal_fraction`) | the same |
@@ -198,6 +200,39 @@ where it happens: it prints every part. The usual causes:
   dragon, leveled since 3.1.2, can pass 1,000 health. Fix their level with `mobs.level_locks`
   (`"iceandfire:fire_dragon": 20`), leave them out with `mobs.exclude` (`"iceandfire:"`), or add them to the
   `#remnant_mobs:bosses` tag: bosses show a level but keep their own stats unless `mobs.boss_stats` is `true`.
+
+### Mobs at the same level as the player
+
+"I am level 25, so mobs should be level 25":
+
+```jsonc
+// levels.json
+"players": { "source": "ras", "mode": "average", "match_level": true, "match_max": 100 }
+```
+
+With RPG Attribute System the player's RAS level counts; with `"source": "vanilla"` it is the experience level. In
+multiplayer, `mode` decides whose: the average of the players nearby, the `nearest` or the `highest`. Each mob still
+varies by `spread` (2). `match_max` (100) is the ceiling. This replaces the dimension bands, so a level 5 player also
+meets level 5 mobs in the Nether, and a level 80 player meets level 80 mobs at spawn. For something in between leave
+it off and raise `players.weight` instead: that pulls mobs toward the players but keeps the bands.
+
+### Horses, pets and golems that keep up
+
+```jsonc
+// levels.json
+"companions": { "enabled": true, "golems": true, "level_share": 1.0 }
+```
+
+Tamed animals, other mobs with an owner and golems then have the level of the monsters around them, so a wolf is as
+useful against level 40 zombies as it is against level 1 ones in vanilla. Around level 30 a tamed wolf has 112 health
+instead of 40 (56 instead of 20 on 1.20.1) and an iron golem 280. They go back down when you return to a calm place.
+If that is too strong, lower `level_share`. To leave one kind out, add it to `mobs.exclude` or the
+`#remnant_mobs:never_leveled` tag (monsters listed there lose their levels too).
+
+### No sleeping through the Hunter's Moon
+
+`levels.json → hunters_moon.prevent_sleep: true`. Beds still set your spawn point that night. It only concerns the
+Hunter's Moon, not event nights such as the Grim Vigil.
 
 ### With Runeborn
 
@@ -332,6 +367,11 @@ How levels are worked out and what they do to a mob. Read by the server.
 | `players.mode` | string | `"average"` | `"average"`, `"nearest"`, `"highest"` | **Player aggregation.** Which nearby player(s) count, for the level pull and for the engine's `played` and `gear` factors. Anything else counts as `average`. |
 | `players.radius` | number | `64` | 1 and up | **Player radius.** Players within this many blocks of the spawn point count (also for `played` and `gear`). |
 | `players.weight` | number | `0.35` | 0 to 1 | **Player pull.** How far the threat moves toward the nearby players' level: 0 ignores players, 1 makes mobs match them, 0.35 moves it about a third of the way. Works up and down. |
+| `players.match_level` | boolean | `false` | | **Match player levels.** Mobs take the nearby players' level itself (`source` and `mode` pick it), plus or minus `spread`: at level 25 they are level 25. Place, days, structures and the dimension's band no longer count and `weight` is ignored; Hunter's Moon and event night levels still come on top. Where no player level is known (nobody nearby, or `"ras"` without RPG Attribute System) levels work as usual. |
+| `players.match_max` | integer | `100` | 1 and up | **Highest matched level.** With `match_level` on, no mob goes above this level. Health and damage stop growing at level 100 with the default `attributes`, but rank chances and experience keep rising. |
+| `companions.enabled` | boolean | `false` | | **Level companions.** Tamed animals (wolves, cats, horses...), every other mob with an owner, and golems take the level monsters have where they are, and follow it up and down (checked every 5 seconds; health keeps its share of the maximum). They get what a level gives monsters (`attributes`), never ranks, traits, or extra experience and drops. Works for every player's animals; switched off again, they return to normal. |
+| `companions.golems` | boolean | `true` | | **Include golems.** With companions on, iron and snow golems count too (the `#remnant_mobs:companions` tag; add modded helpers there). Stronger golems also mean slower iron farms. |
+| `companions.level_share` | number | `1.0` | 0 and up | **Companion level share.** Companions get this share of the monsters' level: 0.5 makes a wolf level 15 where monsters are level 30. Never below level 1. |
 | `attributes[].attribute` | string | 7 rules, see below | attribute id | **Attribute.** The attribute a rule raises. `max_health`, `minecraft:max_health` and `minecraft:generic.max_health` all work; modded attributes too. Unknown ids are skipped. |
 | `attributes[].mode` | string | see below | `"additive"`, `"percent"`, `"multiplicative"` | **Mode.** `additive`: +`per_level` per level. `percent`: +`per_level`% of the mob's base value per level. `multiplicative`: compounds `per_level`% per level. A missing or unknown mode counts as `percent`. |
 | `attributes[].per_level` | number | see below | any | **Per level.** How much one level adds (a value for `additive`, a percentage otherwise). Negative values lower the attribute. |
@@ -345,6 +385,7 @@ How levels are worked out and what they do to a mob. Read by the server.
 | `hunters_moon.level_bonus` | integer | `5` | 0 and up | **Hunter's Moon levels.** Levels added to the threat while it is up (also the "+N" on the meter). |
 | `hunters_moon.rank_chance_multiplier` | number | `2.0` | 0 and up | **Hunter's Moon rank odds.** Rank chances of mobs spawning under it are multiplied by this. |
 | `hunters_moon.shard_multiplier` | number | `2.0` | 0 and up | **Hunter's Moon shards.** Remnant Shards dropped by mobs that spawned under it (or die under it) are multiplied by this. |
+| `hunters_moon.prevent_sleep` | boolean | `false` | | **No sleep under the Hunter's Moon.** While it is up nobody can fall asleep: a bed only sets the spawn point and says why, and players already asleep when it rises wake up. The roll for the night is then made by the time beds start to work, so nobody can sleep past it at dusk. |
 
 Default `attributes` rules (the cap is reached at level 100, toughness at 120):
 

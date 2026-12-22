@@ -30,6 +30,11 @@ public final class LevelsConfig {
     public final String playerMode;
     public final double playerRadius;
     public final double playerWeight;
+    public final boolean playerMatch;
+    public final int playerMatchMax;
+    public final boolean companionsEnabled;
+    public final boolean companionGolems;
+    public final double companionShare;
     public final List<AttributeRule> attributes;
     public final boolean scaleProjectiles;
     public final List<String> exclude;
@@ -40,6 +45,7 @@ public final class LevelsConfig {
     public final int moonLevelBonus;
     public final double moonRankMultiplier;
     public final double moonShardMultiplier;
+    public final boolean moonPreventSleep;
 
     /** The level range of a dimension. Distance levels are multiplied by distanceScale. */
     public record Band(int min, int max, double distanceScale) {
@@ -75,6 +81,11 @@ public final class LevelsConfig {
         playerMode = Json.str(o, "players.mode", "average").toLowerCase(Locale.ROOT);
         playerRadius = Math.max(1.0, Json.num(o, "players.radius", 64));
         playerWeight = Math.max(0.0, Math.min(1.0, Json.num(o, "players.weight", 0.35)));
+        playerMatch = Json.bool(o, "players.match_level", false);
+        playerMatchMax = Math.max(1, Json.integer(o, "players.match_max", 100));
+        companionsEnabled = Json.bool(o, "companions.enabled", false);
+        companionGolems = Json.bool(o, "companions.golems", true);
+        companionShare = Math.max(0.0, Json.num(o, "companions.level_share", 1.0));
         attributes = new ArrayList<>();
         JsonElement rules = Json.at(o, "attributes");
         if (rules != null && rules.isJsonArray()) {
@@ -99,6 +110,7 @@ public final class LevelsConfig {
         moonLevelBonus = Math.max(0, Json.integer(o, "hunters_moon.level_bonus", 5));
         moonRankMultiplier = Math.max(0.0, Json.num(o, "hunters_moon.rank_chance_multiplier", 2.0));
         moonShardMultiplier = Math.max(0.0, Json.num(o, "hunters_moon.shard_multiplier", 2.0));
+        moonPreventSleep = Json.bool(o, "hunters_moon.prevent_sleep", false);
     }
 
     private static Band band(JsonObject o, Band fallback) {
@@ -152,12 +164,14 @@ public final class LevelsConfig {
                         "minecraft:ancient_city", 40, "minecraft:end_city", 50, "minecraft:bastion_remnant", 30,
                         "minecraft:mansion", 30, "minecraft:stronghold", 25, "minecraft:monument", 25,
                         "minecraft:fortress", 20, "minecraft:trial_chambers", 20, "minecraft:pillager_outpost", 12),
-                "players", obj("source", "ras", "mode", "average", "radius", 64, "weight", 0.35),
+                "players", obj("source", "ras", "mode", "average", "radius", 64, "weight", 0.35,
+                        "match_level", false, "match_max", 100),
+                "companions", obj("enabled", false, "golems", true, "level_share", 1.0),
                 "attributes", defaultAttributes(),
                 "scale_projectile_damage", true,
                 "mobs", obj("exclude", arr(), "level_locks", obj(), "boss_stats", false),
                 "hunters_moon", obj("enabled", true, "chance", 0.35, "level_bonus", 5,
-                        "rank_chance_multiplier", 2.0, "shard_multiplier", 2.0));
+                        "rank_chance_multiplier", 2.0, "shard_multiplier", 2.0, "prevent_sleep", false));
         return new CommentedJson(d)
                 .header("Remnants: RPG Mobs 3.0: mob levels.\nEdit and run /remnants reload, or restart. Missing keys are restored with their defaults.")
                 .comment("enabled", "Master switch. When false, new mobs get no level, rank or traits.")
@@ -174,7 +188,12 @@ public final class LevelsConfig {
                 .comment("players", "Player progression. source: \"ras\" (RPG Attribute System level), \"vanilla\" (experience level)\n"
                         + "or \"none\". mode: \"average\", \"nearest\" or \"highest\" of the players within radius blocks.\n"
                         + "weight 0 ignores players; 1 makes mobs match the players' level; 0.35 pulls the threat a third\n"
-                        + "of the way toward it.")
+                        + "of the way toward it. match_level true: mobs take the players' level itself (plus or minus spread,\n"
+                        + "plus night bonuses), whatever the place, day or band, up to match_max. No player nearby: as usual.")
+                .comment("companions", "Tamed animals (wolves, cats, horses...) and other mobs with an owner, and golems, keep up with the\n"
+                        + "monsters: they take the level monsters have where they are, and follow it up and down. They get the\n"
+                        + "attributes above, never ranks, traits or extra drops. golems: also iron and snow golems (the\n"
+                        + "#remnant_mobs:companions tag). level_share: 0.5 gives them half the monsters' level.")
                 .comment("attributes", "What a level does. mode \"additive\": +per_level per level, up to max.\n"
                         + "\"percent\": +per_level% of the mob's base value per level, up to max%.\n"
                         + "\"multiplicative\": compounds per_level% per level, up to max%.")
@@ -184,6 +203,6 @@ public final class LevelsConfig {
                         + "on their plate; set true to also scale their stats.")
                 .comment("hunters_moon", "On full-moon nights, chance that a Hunter's Moon rises: mobs spawn level_bonus levels\n"
                         + "higher, ranks are rank_chance_multiplier times likelier and shards drop shard_multiplier times as\n"
-                        + "often, until dawn.");
+                        + "often, until dawn. prevent_sleep true: beds only set the spawn point while it is up, so nobody skips it.");
     }
 }

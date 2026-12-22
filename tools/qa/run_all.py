@@ -2,7 +2,8 @@
 """Runs the whole QA pass for one workspace and loader: dev server, QA client, server smoke test with the player,
 client checks with screenshots, then stops both.
 
-  python3 tools/qa/run_all.py 26.2 fabric [--ras] [--mc 26] [--keep]
+  python3 tools/qa/run_all.py 26.2 fabric [--ras] [--mc 26] [--keep] [--script player_settings.py]
+--script runs that one check script (it gets --run-dir, --mc and --out) instead of the two usual ones.
 Logs and screenshots go to $QA_LOGS (default /tmp/remnants-qa).
 """
 from __future__ import annotations
@@ -38,6 +39,7 @@ def main():
     ap.add_argument('--ras', action='store_true')
     ap.add_argument('--mc', default=None)
     ap.add_argument('--keep', action='store_true', help='leave server and client running')
+    ap.add_argument('--script', default=None, help='a script in tools/qa to run instead of server_smoke.py and client_checks.py')
     args = ap.parse_args()
     logs = Path(os.environ.get('QA_LOGS', '/tmp/remnants-qa')) / f'{args.workspace}-{args.loader}{"-ras" if args.ras else ""}'
     logs.mkdir(parents=True, exist_ok=True)
@@ -52,11 +54,11 @@ def main():
         if log.exists():
             log.unlink()
     subprocess.run([devrun, 'start-server', args.workspace, args.loader], env=env)
-    if not wait_for(logs / f'{args.loader}-server.log', 'RCON running', 900):
+    if not wait_for(logs / f'{args.loader}-server.log', 'RCON running', 1800):
         print('server did not start; see', logs / f'{args.loader}-server.log')
         sys.exit(2)
     subprocess.run([devrun, 'start-client', args.workspace, args.loader], env=env)
-    if not wait_for(logs / f'{args.loader}-server.log', 'RemnantHunter joined', 900):
+    if not wait_for(logs / f'{args.loader}-server.log', 'RemnantHunter joined', 1800):
         print('client did not join; see', logs / f'{args.loader}-client.log')
         sys.exit(2)
     time.sleep(5)
@@ -66,8 +68,12 @@ def main():
     if args.ras:
         smoke.append('--ras')
         checks.append('--ras')
-    code = subprocess.run(smoke).returncode
-    code |= subprocess.run(checks).returncode
+    if args.script:
+        code = subprocess.run([sys.executable, str(HERE / args.script), '--run-dir', str(run_dir), '--mc', mc,
+                               '--out', str(logs / 'shots')]).returncode
+    else:
+        code = subprocess.run(smoke).returncode
+        code |= subprocess.run(checks).returncode
     if not args.keep:
         subprocess.run([devrun, 'stop-client'], env=env)
         subprocess.run([devrun, 'stop-server'], env=env)

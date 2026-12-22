@@ -1,6 +1,7 @@
 package com.nightbeam.remnants.mobs.mixin;
 
 import com.nightbeam.remnants.mobs.content.Trait;
+import com.nightbeam.remnants.mobs.mob.Companions;
 import com.nightbeam.remnants.mobs.mob.MobData;
 import com.nightbeam.remnants.mobs.mob.MobLeveler;
 import com.nightbeam.remnants.mobs.mob.MobState;
@@ -43,6 +44,9 @@ public abstract class LivingEntityMixin {
             MobState state = RemnantMob.state(mob);
             if (!state.checked) {
                 MobLeveler.firstTick(level, mob);
+                Companions.update(level, mob);
+            } else {
+                Companions.tick(level, mob);
             }
             MobData data = state.data;
             if (data != null) {

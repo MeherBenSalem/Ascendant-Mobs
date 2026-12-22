@@ -38,7 +38,7 @@ public class BrandOfChallengeItem extends Item {
 
     /** Why a mob cannot be branded, or null if it can. */
     public static String refusal(MobData data) {
-        if (data == null || data.flag(MobData.PASSIVE)) {
+        if (data == null || data.flag(MobData.PASSIVE) || data.flag(MobData.COMPANION)) {
             return "message.remnant_mobs.brand.not_leveled";
         }
         if (data.flag(MobData.BOSS) || data.flag(MobData.MINION)) {

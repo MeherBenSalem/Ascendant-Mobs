@@ -64,9 +64,9 @@ public final class Network {
             Threat t = Threat.at(player.level(), player.blockPosition(), true);
             int spread = RemnantsConfig.levels().spread;
             threat = t.level();
-            min = Math.max(t.min(), t.level() - spread);
-            max = Math.min(t.max(), t.level() + spread);
-            structure = t.structure();
+            min = Math.max(t.lowest(), t.level() - spread);
+            max = Math.min(t.highest(), t.level() + spread);
+            structure = t.matched() ? 0 : t.structure();
         }
         PlayerStatePayload payload = new PlayerStatePayload(Threat.hunterLevel(player), RasBridge.present(), HuntersMoon.active(),
                 threat, min, max, structure);

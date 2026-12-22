@@ -75,6 +75,11 @@ public final class ConfigOptions {
         b.choice("players.mode", List.of("average", "nearest", "highest"));
         b.number("players.radius", 1, ANY);
         b.number("players.weight", 0, 1);
+        b.toggle("players.match_level");
+        b.integer("players.match_max", 1, ANY);
+        b.toggle("companions.enabled");
+        b.toggle("companions.golems");
+        b.number("companions.level_share", 0, ANY);
         b.number("distance.blocks_per_level", 1, ANY);
         b.number("time.days_per_level", 0.01, ANY);
         b.number("time.max_levels", 0, ANY);
@@ -209,6 +214,7 @@ public final class ConfigOptions {
         b.integer("hunters_moon.level_bonus", 0, ANY);
         b.number("hunters_moon.rank_chance_multiplier", 0, ANY);
         b.number("hunters_moon.shard_multiplier", 0, ANY);
+        b.toggle("hunters_moon.prevent_sleep");
         b.in("nights", "events.json");
         b.toggle("enabled");
         for (String event : b.keys("events")) {

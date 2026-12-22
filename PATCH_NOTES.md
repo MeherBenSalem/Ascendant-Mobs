@@ -2,6 +2,16 @@
 
 Formerly RPG Mob Leveling System. Full notes for each major release are in [patchnotes/](patchnotes/).
 
+## 3.4.0
+
+Three settings players asked for, all **off** until you turn them on (`levels.json` or the settings screen):
+
+* **Mobs that match your level:** `players.match_level` gives mobs the nearby players' RPG Stats (or experience) level itself, whatever the place or dimension.
+* **Companions that keep up:** `companions.enabled` gives tamed animals, other owned mobs and golems the level of the monsters around them.
+* **No sleeping through the Hunter's Moon:** `hunters_moon.prevent_sleep`.
+
+See [patchnotes/3.4.0.md](patchnotes/3.4.0.md).
+
 ## 3.3.0
 
 * **Custom Remnant titles from a datapack:** `data/<namespace>/remnant_titles/*.json` adds to or replaces the name and epithet lists (`"replace": true/false`). Without such files titles stay exactly as before. See [docs/DATAPACKS.md](docs/DATAPACKS.md#custom-titles) and [patchnotes/3.3.0.md](patchnotes/3.3.0.md).

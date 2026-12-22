@@ -74,6 +74,8 @@ def tags(profile):
             'minecraft:vex', 'minecraft:silverfish', 'minecraft:endermite']},
         # Difficulty engine and event nights (3.1).
         ('tags/entity_type', 'ignores_difficulty'): {'replace': False, 'values': []},
+        # Helpers that follow the monsters' level like tamed animals (levels.json companions, 3.4).
+        ('tags/entity_type', 'companions'): {'replace': False, 'values': ['minecraft:iron_golem', 'minecraft:snow_golem']},
         ('tags/entity_type', 'event_hunters'): {'replace': False, 'values': [
             'minecraft:zombie', 'minecraft:husk', 'minecraft:skeleton', 'minecraft:stray', 'minecraft:spider',
             'minecraft:vindicator', 'minecraft:pillager', 'minecraft:witch']},

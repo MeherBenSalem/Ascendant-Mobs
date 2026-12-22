@@ -78,6 +78,7 @@ EN_US = {
     'event.remnant_mobs.hunters_moon.title': "The Hunter's Moon",
     'event.remnant_mobs.hunters_moon.subtitle': 'Monsters grow stronger until dawn',
     'event.remnant_mobs.hunters_moon.chat': "A Hunter's Moon rises. Until dawn, monsters spawn stronger, ranks come more often and shards drop more.",
+    'event.remnant_mobs.hunters_moon.no_sleep': "You can't sleep under the Hunter's Moon",
     'event.remnant_mobs.hunters_moon.end': "The Hunter's Moon sets.",
 
     'event.remnant_mobs.grim_vigil.title': 'The Grim Vigil',
@@ -108,6 +109,7 @@ EN_US = {
     'commands.remnant_mobs.threat.parts': '  base %s + distance %s + days %s + depth %s + moon %s',
     'commands.remnant_mobs.threat.structure': '  inside %s: at least level %s',
     'commands.remnant_mobs.threat.players': '  %s player(s) nearby at level %s pull it %s%% of the way',
+    'commands.remnant_mobs.threat.matched': '  %s player(s) nearby at level %s: monsters match them',
     'commands.remnant_mobs.threat.no_ras': '  (install RPG Attribute System to scale with player levels)',
     'commands.remnant_mobs.threat.range': 'Monsters spawning here: level %s to %s',
     'commands.remnant_mobs.inspect.unleveled': '%s has no level',
@@ -118,6 +120,7 @@ EN_US = {
     'commands.remnant_mobs.inspect.flag.spawner': 'From a spawner',
     'commands.remnant_mobs.inspect.flag.minion': 'Minion',
     'commands.remnant_mobs.inspect.flag.boss': 'Boss',
+    'commands.remnant_mobs.inspect.flag.companion': 'Companion: follows the level of the monsters around it',
     'commands.remnant_mobs.spawn': 'Spawned %s at level %s (%s)',
     'commands.remnant_mobs.set': 'Updated %s monster(s)',
     'commands.remnant_mobs.cleared': 'Cleared %s monster(s)',

@@ -29,6 +29,8 @@ public record MobData(int level, Rank rank, Set<Trait> traits, long seed, int fl
     public static final int MOONLIT = 32;
     /** Passive or neutral creature: a level, never a rank. */
     public static final int PASSIVE = 64;
+    /** A tamed animal or golem that follows the level of the monsters around it: no rank, no extra rewards. */
+    public static final int COMPANION = 128;
     /** Only in sync packets: a Warded mob's shield is up. Never saved. */
     public static final int WARD_UP = 1 << 16;
 

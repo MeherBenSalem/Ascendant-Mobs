@@ -45,7 +45,7 @@ public final class Rewards {
     /** Dropped experience: (1 + level x per_level) x rank experience x Brand. */
     public static int experience(Mob mob, int base) {
         MobData data = RemnantMob.data(mob);
-        if (data == null || base <= 0) {
+        if (data == null || base <= 0 || data.flag(MobData.COMPANION)) {
             return base;
         }
         if (data.flag(MobData.BOSS) && !RemnantsConfig.levels().bossStats) {
@@ -60,7 +60,8 @@ public final class Rewards {
     public static void dropLoot(ServerLevel level, Mob mob, DamageSource source, boolean playerKilled, LootRoller roller) {
         MobData data = RemnantMob.data(mob);
         RewardsConfig rewards = RemnantsConfig.rewards();
-        if (data == null || data.flag(MobData.MINION) || (rewards.requirePlayerKill && !playerKilled)) {
+        if (data == null || data.flag(MobData.MINION) || data.flag(MobData.COMPANION)
+                || (rewards.requirePlayerKill && !playerKilled)) {
             return;
         }
         LootConfig loot = RemnantsConfig.loot();

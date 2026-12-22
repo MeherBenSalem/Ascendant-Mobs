@@ -36,6 +36,7 @@ Compile against the jar for your version, or call it through reflection to keep 
 | `#remnant_mobs:bosses` | Shown with a level but never ranked; stats only scale with `mobs.boss_stats`. Includes `#c:bosses` |
 | `#remnant_mobs:never_leveled` | Never leveled |
 | `#remnant_mobs:never_ranked` | Leveled but always Common (vexes, silverfish and endermites by default) |
+| `#remnant_mobs:companions` | (3.4) Helpers without an owner that follow the monsters' level when `levels.json → companions` is on (iron and snow golems) |
 | `#remnant_mobs:ignores_difficulty` | (3.1) Keeps the `levels.json` formula when the difficulty engine is on |
 | `#remnant_mobs:event_hunters` | (3.1) Monsters event nights send after players |
 | `#remnant_mobs:event_mini_bosses` | (3.1) Mini-boss candidates for event nights |

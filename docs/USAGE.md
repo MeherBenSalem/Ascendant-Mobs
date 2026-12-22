@@ -25,7 +25,9 @@ level  = threat +/- 2, kept inside the dimension's band
 - **Structures**: ancient city 40, end city 50, bastion 30, mansion 30, stronghold 25, monument 25, fortress 20,
   trial chambers 20, pillager outpost 12. Any structure id works, modded ones included.
 - **Players**: with RPG Attribute System the player level is the RAS level; without it, `players.source` can use
-  vanilla experience levels or nothing. `players.mode` picks the average, nearest or highest player.
+  vanilla experience levels or nothing. `players.mode` picks the average, nearest or highest player. With
+  `players.match_level` on (off by default) mobs take the player level itself, up to `players.match_max`, and the
+  bands no longer apply.
 - `/remnants threat` prints this breakdown where you stand. Holding a Hunter's Lens shows it on screen.
 
 ### What a level does
@@ -47,7 +49,8 @@ A level 30 zombie has 56 health and hits for 5.7 on Normal. Arrows, tridents and
 like attack damage. Rules are `additive`, `percent` (of the base value) or `multiplicative` (compounding), and any
 attribute id works, modded ones included.
 
-Tamed mobs are never leveled, and passive mobs only with `affect_passive` (they never get ranks). Bosses
+Tamed mobs are only leveled with `companions.enabled` (off by default): they and golems then follow the level of the
+monsters around them. Passive mobs are only leveled with `affect_passive` (they never get ranks). Bosses
 (`#remnant_mobs:bosses`: the Ender Dragon, the Wither, the Warden, the Elder Guardian, `#c:bosses` and the bosses
 of Remnant Bosses) show a level on their plate but keep their own stats unless `mobs.boss_stats` is on. The
 entity type tags `#remnant_mobs:never_leveled` and `#remnant_mobs:never_ranked` and the `mobs.exclude` list opt
@@ -218,7 +221,7 @@ Champions.
 
 RAS is optional and found at runtime; nothing needs configuring. With it:
 
-- nearby players' RAS levels pull mob levels toward their own (`players.weight`);
+- nearby players' RAS levels pull mob levels toward their own (`players.weight`), or set them (`players.match_level`);
 - nameplate and lens colours compare a mob's level with your RAS level;
 - ranked kills pay bonus Valor and Remnant Shards absorb into Valor;
 - RAS's own kill Valor follows the mob's scaled health, so stronger mobs pay more on their own.

@@ -109,7 +109,7 @@ The Warded shield shatters and regrows with a sound you will learn to dread, Bli
 
 Remnants: RPG Mobs and [RPG Attribute System](https://www.curseforge.com/minecraft/mc-mods/rpg-attribute-system) are built for each other. RAS makes you stronger; Remnants gives that strength something to fight. Install both and:
 
-- mob levels follow the RAS levels of the players nearby;
+- mob levels follow the RAS levels of the players nearby, or match them exactly if you turn that on;
 - every nameplate compares the mob's level with **your** RAS level;
 - every ranked kill pays **bonus Valor**: Veteran 10, Elite 25, Champion 60, Remnant 150, plus one per level, on top of RAS's own kill Valor;
 - that bonus rewards **punching up**: ×1.5 for a mob 10 levels above you, falling to ×0.25 for one 15 levels below;
@@ -139,7 +139,7 @@ Some full moons (35%) rise as a **Hunter's Moon**. A toll sounds and a title war
 - ranks are **twice as likely**;
 - shards drop **twice as often**.
 
-A moon icon in the corner of the screen shows it is up. `/remnants moon` tells you how long until dawn.
+A setting can keep everyone from sleeping through it. A moon icon in the corner of the screen shows it is up. `/remnants moon` tells you how long until dawn.
 
 ![Configuration](https://raw.githubusercontent.com/MeherBenSalem/Ascendant-Mobs/main/marketing/images/header-config.png)
 
@@ -147,7 +147,7 @@ A moon icon in the corner of the screen shows it is up. `/remnants moon` tells y
 
 Five commented JSON files in `config/remnant_mobs/`. Every key is explained in the file, missing keys come back with their defaults, and `/remnants reload` applies your changes without a restart.
 
-- `levels.json`: dimension bands, distance, days, depth, structures, player scaling (`ras`, `vanilla` or `none`), attribute rules (any attribute, modded ones too), excluded mobs, level locks, boss scaling and the Hunter's Moon.
+- `levels.json`: dimension bands, distance, days, depth, structures, player scaling (`ras`, `vanilla` or `none`), attribute rules (any attribute, modded ones too), excluded mobs, level locks, boss scaling, companions (tamed animals and golems that keep up with the monsters) and the Hunter's Moon.
 - `ranks.json`: rank chances, minimum levels, multipliers, trait counts and rewards; Remnant titles, boss bars, announcements and horn.
 - `traits.json`: every trait's numbers, weight, minimum rank and excluded mobs.
 - `rewards.json`: experience, extra loot, shards, Valor and the challenge curve.

@@ -84,7 +84,7 @@ public final class MobLeveler {
         if (ModTags.is(type, ModTags.NEVER_LEVELED) || MobFilter.matches(type, c.exclude)) {
             return Kind.NONE;
         }
-        if (mob instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null) {
+        if (owned(mob)) {
             return Kind.NONE;
         }
         if (ModTags.is(type, ModTags.BOSSES)) {
@@ -94,6 +94,11 @@ public final class MobLeveler {
             return Kind.HOSTILE;
         }
         return c.affectPassive ? Kind.PASSIVE : Kind.NONE;
+    }
+
+    /** True for a tamed animal, or any other mob that belongs to someone. */
+    public static boolean owned(Mob mob) {
+        return mob instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null;
     }
 
     private static int flags(Kind kind, boolean spawner, boolean moon) {
@@ -121,7 +126,7 @@ public final class MobLeveler {
         String id = EntityType.getKey(mob.getType()).toString();
         Integer lock = c.levelLocks.get(id);
         int mobLevel = lock != null ? Math.max(0, lock)
-                : Mth.clamp(threat.level() + (c.spread > 0 ? random.nextIntBetweenInclusive(-c.spread, c.spread) : 0), threat.min(), threat.max());
+                : Mth.clamp(threat.level() + (c.spread > 0 ? random.nextIntBetweenInclusive(-c.spread, c.spread) : 0), threat.lowest(), threat.highest());
         boolean moon = HuntersMoon.affects(level);
         Rank rank = Rank.COMMON;
         Set<Trait> traits = EnumSet.noneOf(Trait.class);

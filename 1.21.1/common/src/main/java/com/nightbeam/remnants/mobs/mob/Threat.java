@@ -27,10 +27,14 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>With the difficulty engine off (difficulty.json) this is the 3.0 formula. With it on, distance, days and depth
  * follow the engine's curves, play time and gear join them, and the dimension's multiplier and offset apply.
+ *
+ * <p>{@code matched}: players.match_level is on and players are nearby, so the level is theirs. {@code lowest} and
+ * {@code highest} are the limits for mobs spawning here: the band, or 1 to players.match_max when matched.
  */
 public record Threat(int min, int max, double distance, double days, double depth, int moon, int structure,
                      @Nullable String structureId, int players, double playerLevel, double weight, double raw, int level,
-                     boolean engine, double played, double gear, int event, double multiplier, double offset) {
+                     boolean engine, double played, double gear, int event, double multiplier, double offset,
+                     boolean matched, int lowest, int highest) {
 
     public static Threat at(ServerLevel level, BlockPos pos, boolean withPlayers) {
         return at(level, pos, withPlayers, true);
@@ -120,7 +124,8 @@ public record Threat(int min, int max, double distance, double days, double dept
         int players = 0;
         double playerLevel = 0;
         double weight = 0;
-        if (withPlayers && !"none".equals(c.playerSource) && c.playerWeight > 0) {
+        boolean matched = false;
+        if (withPlayers && !"none".equals(c.playerSource) && (c.playerWeight > 0 || c.playerMatch)) {
             List<Integer> levels = new ArrayList<>();
             for (ServerPlayer player : near) {
                 int value = hunterLevel(player);
@@ -135,13 +140,16 @@ public record Threat(int min, int max, double distance, double days, double dept
                     case "highest" -> levels.stream().mapToInt(Integer::intValue).max().orElse(0);
                     default -> levels.stream().mapToInt(Integer::intValue).average().orElse(0);
                 };
-                weight = c.playerWeight;
-                raw = raw + (playerLevel - raw) * weight;
+                matched = c.playerMatch;
+                weight = matched ? 1.0 : c.playerWeight;
+                raw = matched ? playerLevel + moon + event : raw + (playerLevel - raw) * weight;
             }
         }
-        int result = Mth.clamp((int) Math.floor(raw), band.min(), band.max());
+        int lowest = matched ? 1 : band.min();
+        int highest = matched ? c.playerMatchMax : band.max();
+        int result = Mth.clamp((int) Math.floor(raw), lowest, highest);
         return new Threat(band.min(), band.max(), distance, days, depth, moon, structure, structureId, players, playerLevel, weight,
-                raw, result, engine, played, gear, event, multiplier, offset);
+                raw, result, engine, played, gear, event, multiplier, offset, matched, lowest, highest);
     }
 
     /** Where this threat sits in its band, 0 to 1: what rank odds, the meter and loot scale with. */

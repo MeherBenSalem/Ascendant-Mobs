@@ -173,19 +173,27 @@ public final class RemnantsCommand {
         MutableComponent parts = Component.translatable("commands.remnant_mobs.threat.parts", t.min(),
                 one(t.distance()), one(t.days()), one(t.depth()), t.moon()).withStyle(ChatFormatting.GRAY);
         source.sendSuccess(() -> parts, false);
-        if (t.structureId() != null) {
+        if (t.structureId() != null && !t.matched()) {
             source.sendSuccess(() -> Component.translatable("commands.remnant_mobs.threat.structure", t.structureId(), t.structure())
                     .withStyle(ChatFormatting.GRAY), false);
         }
         if (t.players() > 0) {
-            source.sendSuccess(() -> Component.translatable("commands.remnant_mobs.threat.players", t.players(), one(t.playerLevel()),
-                    Math.round(t.weight() * 100)).withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(() -> playersLine(t), false);
         } else if (!RasBridge.present() && "ras".equals(RemnantsConfig.levels().playerSource)) {
             source.sendSuccess(() -> Component.translatable("commands.remnant_mobs.threat.no_ras").withStyle(ChatFormatting.DARK_GRAY), false);
         }
         source.sendSuccess(() -> Component.translatable("commands.remnant_mobs.threat.range",
-                Math.max(t.min(), t.level() - spread), Math.min(t.max(), t.level() + spread)), false);
+                Math.max(t.lowest(), t.level() - spread), Math.min(t.highest(), t.level() + spread)), false);
         return t.level();
+    }
+
+    /** How nearby players change the threat: a pull toward their level, or their level itself (players.match_level). */
+    private static Component playersLine(Threat t) {
+        return (t.matched()
+                ? Component.translatableWithFallback("commands.remnant_mobs.threat.matched",
+                        "  %s player(s) nearby at level %s: monsters match them", t.players(), one(t.playerLevel()))
+                : Component.translatable("commands.remnant_mobs.threat.players", t.players(), one(t.playerLevel()),
+                        Math.round(t.weight() * 100))).withStyle(ChatFormatting.GRAY);
     }
 
     /** The difficulty meter: where a player stands, as a share of their dimension's band, and why. */
@@ -222,13 +230,12 @@ public final class RemnantsCommand {
             source.sendSuccess(() -> Component.translatableWithFallback("commands.remnant_mobs.difficulty.night",
                     "  tonight: +%s levels", t.moon() + t.event()).withStyle(ChatFormatting.RED), false);
         }
-        if (t.structureId() != null) {
+        if (t.structureId() != null && !t.matched()) {
             source.sendSuccess(() -> Component.translatable("commands.remnant_mobs.threat.structure", t.structureId(), t.structure())
                     .withStyle(ChatFormatting.GRAY), false);
         }
         if (t.players() > 0) {
-            source.sendSuccess(() -> Component.translatable("commands.remnant_mobs.threat.players", t.players(), one(t.playerLevel()),
-                    Math.round(t.weight() * 100)).withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(() -> playersLine(t), false);
         }
         return percent;
     }
@@ -362,6 +369,9 @@ public final class RemnantsCommand {
         if (data.flag(MobData.BOSS)) {
             flags.add("boss");
         }
+        if (data.flag(MobData.COMPANION)) {
+            flags.add("companion");
+        }
         if (!flags.isEmpty()) {
             MutableComponent line = Component.empty();
             for (int i = 0; i < flags.size(); i++) {
@@ -446,7 +456,8 @@ public final class RemnantsCommand {
             if (data == null) {
                 data = new MobData(1, Rank.COMMON, EnumSet.noneOf(Trait.class), mob.getRandom().nextLong(), 0);
             }
-            MobData updated = change.apply(data);
+            // A level set by hand stays: the mob no longer follows the monsters around it (levels.json companions).
+            MobData updated = change.apply(data).withFlag(MobData.COMPANION, false);
             if (updated.rank() == Rank.REMNANT && data.rank() != Rank.REMNANT && !mob.hasCustomName()) {
                 mob.setCustomName(Component.literal(Titles.of(updated.seed())));
             }

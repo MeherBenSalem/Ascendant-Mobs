@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
  * drop more until dawn. Its state is kept in {@code <world>/remnant_mobs.json}.
  */
 public final class HuntersMoon {
+    /** From here on a bed can be used on some evening (rain; 12542 on a clear one): a full moon is rolled for by then. */
+    private static final int BED_TIME = 12000;
     private static boolean active;
     private static long endTime;
     private static long startTime;
@@ -94,7 +96,16 @@ public final class HuntersMoon {
             }
             return;
         }
-        if (!c.moonEnabled || !WorldTime.night(overworld) || !WorldTime.fullMoon(overworld)) {
+        if (c.moonEnabled && WorldTime.night(overworld)) {
+            roll(server);
+        }
+    }
+
+    /** Rolls for a Hunter's Moon tonight: on full-moon days, once. */
+    private static void roll(MinecraftServer server) {
+        ServerLevel overworld = server.overworld();
+        LevelsConfig c = RemnantsConfig.levels();
+        if (!WorldTime.fullMoon(overworld)) {
             return;
         }
         long day = WorldTime.dayIndex(overworld);
@@ -107,6 +118,28 @@ public final class HuntersMoon {
         } else {
             save();
         }
+    }
+
+    /**
+     * True when {@code player} may not sleep because of the Hunter's Moon (hunters_moon.prevent_sleep). Beds work a little
+     * before night falls, so tonight's moon is rolled for now if it was not yet: nobody sleeps past it unknowingly.
+     */
+    public static boolean keepsAwake(ServerPlayer player, ServerLevel level) {
+        LevelsConfig c = RemnantsConfig.levels();
+        if (!c.moonEnabled || !c.moonPreventSleep || level.dimensionType().hasFixedTime()) {
+            return false;
+        }
+        int time = WorldTime.timeOfDay(level.getServer().overworld());
+        if (!active && time >= BED_TIME && time < 23000) {
+            roll(level.getServer());
+        }
+        return affects(level);
+    }
+
+    /** Tells a player why the bed did not work. */
+    public static void tellAwake(ServerPlayer player) {
+        Feedback.actionBar(player, Component.translatableWithFallback("event.remnant_mobs.hunters_moon.no_sleep",
+                "You can't sleep under the Hunter's Moon").withStyle(ChatFormatting.RED));
     }
 
     /** Raises the Hunter's Moon until the next dawn. */
@@ -127,6 +160,9 @@ public final class HuntersMoon {
             Network.syncPlayer(player);
             if (player.level().dimensionType().hasFixedTime()) {
                 continue;
+            }
+            if (RemnantsConfig.levels().moonPreventSleep && player.isSleeping()) {
+                player.stopSleepInBed(true, true);
             }
             Feedback.title(player, title, subtitle, 20, 70, 30);
             Feedback.sound(player, ModContent.MOON_RISE.get(), SoundSource.AMBIENT, 1.0F, 1.0F);
