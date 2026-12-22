@@ -52,6 +52,14 @@ public enum Trait {
         return pair(this, other, INFERNAL, FROSTBITE) || pair(this, other, SWIFT, JUGGERNAUT);
     }
 
+    /** Traits that wear an attacker down. All three together make a fight too long, so a mob rolls two at most. */
+    private static final java.util.Set<Trait> SUSTAIN = java.util.Set.of(THORNSKIN, WARDED, REGENERATING);
+
+    /** True if adding this trait would put Thornskin, Warded and Regenerating on one mob. */
+    public boolean completesSustain(java.util.Set<Trait> present) {
+        return SUSTAIN.contains(this) && SUSTAIN.stream().allMatch(trait -> trait == this || present.contains(trait));
+    }
+
     private static boolean pair(Trait a, Trait b, Trait x, Trait y) {
         return (a == x && b == y) || (a == y && b == x);
     }

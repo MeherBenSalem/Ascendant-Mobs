@@ -435,7 +435,9 @@ spawner`. With nothing else on, a level 30 mob rolls Remnant at 0.048%, Champion
 ### `traits.json`
 
 Which traits ranked mobs can roll, how often, and their numbers. Read by the server. Every trait has the four keys in
-the first table, plus its own numbers. Infernal and Frostbite never roll together, nor Swift and Juggernaut.
+the first table, plus its own numbers. Infernal and Frostbite never roll together, nor Swift and Juggernaut. A mob
+rolls at most two of Thornskin, Warded and Regenerating (since 3.4.1); `/remnants spawn` and `/remnants set` with a
+trait list can still combine all three.
 
 | Key | Type | Default | Range / values | Description |
 | --- | --- | --- | --- | --- |

@@ -2,6 +2,12 @@
 
 Formerly RPG Mob Leveling System. Full notes for each major release are in [patchnotes/](patchnotes/).
 
+## 3.4.1
+
+* **Balance:** a ranked mob rolls at most two of Thornskin, Warded and Regenerating, never all three.
+
+See [patchnotes/3.4.1.md](patchnotes/3.4.1.md).
+
 ## 3.4.0
 
 Three settings players asked for, all **off** until you turn them on (`levels.json` or the settings screen):

@@ -167,7 +167,7 @@ public final class MobLeveler {
         return Rank.COMMON;
     }
 
-    /** Picks {@code count} traits by weight: no repeats, no conflicting pairs, respecting min_rank and exclusions. */
+    /** Picks {@code count} traits by weight: no repeats, no conflicting pairs, never all of Thornskin, Warded and Regenerating, respecting min_rank and exclusions. */
     public static Set<Trait> rollTraits(RandomSource random, EntityType<?> type, Rank rank, int count) {
         return addTraits(random, type, rank, EnumSet.noneOf(Trait.class), count);
     }
@@ -184,7 +184,8 @@ public final class MobLeveler {
             for (Trait trait : Trait.values()) {
                 TraitsConfig.Settings settings = config.settings(trait);
                 if (!settings.enabled() || settings.weight() <= 0 || result.contains(trait) || !rank.atLeast(settings.minRank())
-                        || MobFilter.matches(type, settings.exclude()) || result.stream().anyMatch(trait::conflictsWith)) {
+                        || MobFilter.matches(type, settings.exclude()) || result.stream().anyMatch(trait::conflictsWith)
+                        || trait.completesSustain(result)) {
                     continue;
                 }
                 candidates.add(trait);

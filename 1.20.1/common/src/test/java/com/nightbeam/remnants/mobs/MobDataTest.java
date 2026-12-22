@@ -1,6 +1,7 @@
 package com.nightbeam.remnants.mobs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,6 +43,16 @@ class MobDataTest {
     void traitMaskRoundTrips() {
         MobData data = new MobData(1, Rank.REMNANT, EnumSet.of(Trait.FROSTBITE, Trait.WARDED, Trait.PACKLEADER, Trait.VOLATILE), 1, 0);
         assertEquals(data.traits(), MobData.traitsFromMask(data.traitMask()));
+    }
+
+    @Test
+    void atMostTwoSustainTraits() {
+        assertTrue(Trait.WARDED.completesSustain(EnumSet.of(Trait.THORNSKIN, Trait.REGENERATING)));
+        assertTrue(Trait.THORNSKIN.completesSustain(EnumSet.of(Trait.WARDED, Trait.REGENERATING, Trait.SWIFT)));
+        assertTrue(Trait.REGENERATING.completesSustain(EnumSet.of(Trait.WARDED, Trait.THORNSKIN)));
+        assertFalse(Trait.WARDED.completesSustain(EnumSet.of(Trait.THORNSKIN, Trait.SWIFT)));
+        assertFalse(Trait.SWIFT.completesSustain(EnumSet.of(Trait.THORNSKIN, Trait.REGENERATING, Trait.WARDED)));
+        assertFalse(Trait.WARDED.completesSustain(EnumSet.noneOf(Trait.class)));
     }
 
     @Test

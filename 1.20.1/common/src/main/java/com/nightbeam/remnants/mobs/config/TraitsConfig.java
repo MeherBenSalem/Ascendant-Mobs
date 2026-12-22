@@ -90,7 +90,8 @@ public final class TraitsConfig {
                 .header("Remnants: RPG Mobs 3.0: traits of ranked mobs.\n"
                         + "Every trait has enabled, weight (relative roll chance), min_rank (the lowest rank that can roll it)\n"
                         + "and exclude (entity ids, #entity_type tags or \"namespace:\" prefixes that never get it).\n"
-                        + "Infernal and Frostbite never roll together, nor Swift and Juggernaut.\n"
+                        + "Infernal and Frostbite never roll together, nor Swift and Juggernaut. A mob rolls at most two of\n"
+                        + "Thornskin, Warded and Regenerating.\n"
                         + "Edit and run /remnants reload, or restart. Missing keys are restored with their defaults.");
         COMMENTS.forEach((trait, comment) -> spec.comment(trait.key(), comment));
         return spec;

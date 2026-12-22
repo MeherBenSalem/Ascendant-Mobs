@@ -83,7 +83,8 @@ execute as @e[tag=remnant_mobs.remnant] run say I am a Remnant
 ## Traits
 
 Ranked mobs roll as many traits as their rank allows, weighted, without repeats. Infernal and Frostbite never
-roll together, nor Swift and Juggernaut. Some traits need at least Elite rank.
+roll together, nor Swift and Juggernaut. A mob gets at most two of Thornskin, Warded and Regenerating. Some traits need
+at least Elite rank.
 
 | Trait | From | Effect |
 | --- | --- | --- |

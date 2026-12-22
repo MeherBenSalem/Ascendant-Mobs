@@ -61,7 +61,7 @@ Mobs from monster spawners roll ranks at a quarter of the rate, so a spawner roo
 
 ![No two fights the same](https://raw.githubusercontent.com/MeherBenSalem/Ascendant-Mobs/main/marketing/images/card-traits.png)
 
-Ranked mobs roll one to four of sixteen traits. Infernal and Frostbite never roll together, nor Swift and Juggernaut.
+Ranked mobs roll one to four of sixteen traits. Infernal and Frostbite never roll together, nor Swift and Juggernaut, and a mob gets at most two of Thornskin, Warded and Regenerating.
 
 | Trait | From | Effect |
 | --- | --- | --- |
